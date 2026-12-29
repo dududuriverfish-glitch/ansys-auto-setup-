@@ -128,6 +128,20 @@ $py = "$ansysRoot\commonfiles\CPython\3_13\winx64\Release\python\python.exe"
 
 本机 CPython 3.13 自带 numpy/scipy/matplotlib/PIL/gmsh 5.0.0，**没有 openpyxl/xlsxwriter**（Excel 用 PowerShell COM 或 WPS 生成，见 `references/fluent-tui.md`）。Mechanical 内嵌为 IronPython 2.7.4（**不支持 f-string**）。Fluent 日志通常为 **UTF-16**（Python 用 `raw.decode("utf-16")`）。PowerShell 5.1 含中文的 `.ps1` 必须存 **UTF-8 with BOM**。
 
+### 2.5 许可证与组件判定（外部电脑常见反馈）
+
+部署后报告出现“许可证未配置 / 未执行 Workbench 冒烟测试”或“MAPDL 未安装”时，按下面处理，**不要误判为部署失败**：
+
+- **许可证未配置**：脚本只负责把地址写入 `ANSYSLMD_LICENSE_FILE`，不能生成或推断许可证；没有可用地址时不做 `-SmokeTest` 是正常做法。
+  - 在能正常打开 ANSYS 的电脑上查找：`[Environment]::GetEnvironmentVariable('ANSYSLMD_LICENSE_FILE','Machine')`、`'User'`，以及当前进程的 `$env:ANSYSLMD_LICENSE_FILE`。
+  - 常见取值：`1055@许可证服务器主机名或IP`、`1055@localhost`（仅当许可证管理器装在本机并运行）、或 `.lic` 许可证文件路径。**不要把某台机器的 `1055@localhost` 直接套到别的电脑**；确认目标机到服务器 1055 端口可达（同局域网/VPN、防火墙）。
+  - 拿到地址后重跑：`.\Setup-AnsysAuto.bat -License "1055@许可证服务器" -SmokeTest`。或仅临时验证：设 `$env:ANSYSLMD_LICENSE_FILE='1055@许可证服务器'` 后调用 `run_wb.ps1 -Script "$HOME\ansys-auto\examples\wb_smoke_<code>.py" -Version <code> -LogFile "$HOME\ansys-auto\logs\wb_smoke_<code>.log"`。
+  - 成功标准：`[run_wb] ExitCode=0` 且 `logs\wb_smoke_<code>.txt` 生成（内容 `ok`）；失败查看 `logs\wb_smoke_<code>.log` 和脚本旁 `.log`。
+  - 目标机没有任何许可证时 ANSYS 本身无法启动，必须先解决授权；部署出的 venv/包装脚本仍然可用。
+- **MAPDL 未安装**：`ansys-mapdl-core` 的 `import OK` 只说明 Python 客户端包可用，**不代表本机装了 MAPDL**。检查 `config.json` 的 `mapdlDir` 是否为空（无 `ansys\bin\winx64`）。
+  - 只做 Fluent / Workbench：直接忽略此条，不影响 `run_wb.ps1`、`run_fluent.ps1`、PyFluent、PyWorkbench，不必为 PyMAPDL 额外验证。
+  - 需要 MAPDL：在 ANSYS 安装器补装 **Mechanical APDL** 组件并确认许可证包含 MAPDL 授权，再重跑部署脚本确认 `mapdlDir` 被识别。
+
 更细的部署/排错见 `references/automation-deployment.md`。
 
 ---

@@ -155,13 +155,64 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Setup-AnsysAuto.ps1 -DryRu
 | “未找到可用的 ANSYS 安装” | 确认安装目录为 `...\v###` 且含 `fluent.exe` 或 `RunWB2.exe`；手动设置 `AWP_ROOT###` 再运行；非标准路径可把目录整理成 `...\ANSYS Inc\v###` |
 | 探测到旧版本/多个副本 | `config.json` 查看 `source`；`-Versions` 只选需要的版本；环境变量优先，清理错误 `AWP_ROOT###` |
 | 新终端 `AWP_ROOT###` 不存在 | 检查是否被系统级同名变量覆盖（本脚本只写用户级）；直接用 `ansys-env.ps1` 注入当前会话 |
-| 批处理/冒烟失败 | 看 `logs\wb_smoke_*.log`、脚本旁 `.log`；常见是许可证服务（`1055@localhost` 不对/未启动）或工程被占用 |
+| 报告“许可证未配置 / 未执行冒烟测试” | 脚本不能生成许可证。按 §9 查找 `ANSYSLMD_LICENSE_FILE`，用 `-License "地址" -SmokeTest` 重跑或临时验证 |
+| 报告“MAPDL 未安装”但 PyMAPDL `import OK` | 正常：Python 包 ≠ MAPDL 组件。只用 Fluent/Workbench 可忽略；需要 MAPDL 则补装 Mechanical APDL 组件 |
+| 批处理/冒烟失败 | 看 `logs\wb_smoke_*.log`、脚本旁 `.log`；常见是许可证服务（地址不对/未启动/端口不可达）或工程被占用 |
 | `-Version 2024R1` 报未配置 | 该版本未探测到或不在此次 `-Versions` 内；`-DryRun` 看可用版本 |
 | pip 失败 | 看 `logs\pip-install.log`；网络/镜像；`-BasePython` 换 Python 3.10+；老系统可 `-SkipPip` |
 | PowerShell 报解析错误/乱码 | 不要把 `.ps1` 另存为 ANSI/无 BOM；保留 UTF-8 BOM 或用 `.bat` 启动 |
 | 运行中改了 config 但包装仍用旧版本 | 包装每次启动读取 `config.json`；确认改的是同一 `WorkRoot` |
 
-## 9. 手动兜底（不依赖脚本时）
+## 9. 许可证查找与组件判定（外部机器常见反馈）
+
+在其他电脑上跑完部署后，报告里最常见的两条“尚未验证”是“许可证未配置”和“MAPDL 未安装”。它们通常不是部署失败，而是那台机器的环境限制。
+
+### 9.1 许可证未配置 / 未执行 Workbench 冒烟测试
+
+脚本只把已知地址写入 `ANSYSLMD_LICENSE_FILE`，不会推测服务器地址，也不能生成授权。没有可用地址时跳过 `-SmokeTest`（避免无意义地启动 Workbench）是正常做法。拿到地址后必须重跑或临时验证。
+
+**查找地址**（在能正常启动 ANSYS 的电脑上执行）：
+
+```powershell
+[Environment]::GetEnvironmentVariable('ANSYSLMD_LICENSE_FILE','Machine')
+[Environment]::GetEnvironmentVariable('ANSYSLMD_LICENSE_FILE','User')
+[Environment]::GetEnvironmentVariable('ANSYSLMD_LICENSE_FILE','Process')
+$env:ANSYSLMD_LICENSE_FILE
+```
+
+- 常见格式：
+  - `1055@许可证服务器主机名或IP`（最常见）
+  - `1055@localhost`（仅当许可证管理器装在本机并正在运行；**不要盲目套到别的电脑**）
+  - 许可证文件路径，例如 `C:\Program Files\ANSYS Inc\Shared Files\Licensing\license.lic`
+- 目标机需能访问许可证服务器的 1055 端口（同一局域网/VPN、防火墙放行）；主机名解析不了时改用 IP。
+- 若目标机没有任何许可证，则 ANSYS 本身无法启动；部署出的 venv 和包装脚本仍可用，但 Workbench/Fluent 求解前必须先解决授权。
+
+**重新配置并验证：**
+
+```powershell
+.\Setup-AnsysAuto.bat -License "1055@许可证服务器地址" -SmokeTest
+```
+
+或临时验证（不写用户级环境变量）：
+
+```powershell
+$env:ANSYSLMD_LICENSE_FILE = '1055@许可证服务器地址'
+& "$HOME\ansys-auto\run_wb.ps1" -Script "$HOME\ansys-auto\examples\wb_smoke_<code>.py" `
+  -LogFile "$HOME\ansys-auto\logs\wb_smoke_<code>.log" -Version <code>
+```
+
+- `<code>` 用 `config.json` 里的版本代码（如 `271`、`241`）。
+- 成功标准：`[run_wb] ExitCode=0`，且 `logs\wb_smoke_<code>.txt` 生成、内容为 `ok`。
+- 失败时查看 `logs\wb_smoke_<code>.log` 和脚本旁的 `.log`；常见是许可证地址错误、服务未启动、端口不可达或工程被占用。
+
+### 9.2 MAPDL 未安装 / PyMAPDL 不能用于本机求解
+
+- `ansys-mapdl-core` 只是 Python 客户端；**`import ansys.mapdl.core` 成功 ≠ 本机安装了 MAPDL**。
+- 查看 `config.json` 的 `mapdlDir`：为空表示探测到的安装目录下没有 `ansys\bin\winx64`，脚本不会安装 ANSYS 组件。
+- 只使用 **Fluent / Workbench**：直接忽略这条，不影响 `run_wb.ps1`、`run_fluent.ps1`、PyFluent、PyWorkbench；不必为 PyMAPDL 做额外验证。
+- 确实需要 MAPDL：在 ANSYS 安装器中补装 **Mechanical APDL** 组件并确认许可证包含 MAPDL 授权，然后重新运行部署脚本确认 `mapdlDir` 被识别。
+
+## 10. 手动兜底（不依赖脚本时）
 
 ```powershell
 $env:ANSYSLMD_LICENSE_FILE = '1055@localhost'          # 换成目标机许可证
