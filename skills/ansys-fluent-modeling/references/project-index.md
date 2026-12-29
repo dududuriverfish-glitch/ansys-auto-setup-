@@ -1,7 +1,8 @@
 # 项目索引、关键数值与状态边界
 
-根目录：`D:\热工综合实验\ansys`（交付件与手册同在；自动化临时目录在 `C:\Users\67682\...`，见各节）。  
-**任何数值/状态使用前先核对磁盘上的实际文件和日志时间戳；本文件是索引，不是原件。**
+根目录：`<project-root>`（原实验项目资料根目录，交付件与手册同在；自动化临时目录默认在 `%USERPROFILE%\ansys-auto\`，历史目录见各节）。  
+**任何数值/状态使用前先核对磁盘上的实际文件和日志时间戳；本文件是索引，不是原件。**  
+> 路径占位符：`<project-root>` = 原实验项目根目录；`%USERPROFILE%` = 当前用户目录；`C:\Program Files\ANSYS Inc\v271` = 默认安装路径示例。本仓库只包含部署脚本与 skill 文档，不含 `<project-root>` 下的仿真资料。
 
 ## 0. 任务与总手册
 
@@ -21,7 +22,7 @@
   - 网格：Fluent case 7,200 Quad4 / 报告 7,499 节点（原始）；DM/Mechanical 工程 7,200 Quad4 / 7,381 节点（共享拓扑合并后）；**两套统计不可混用**。
   - Workbench 工程 `WorkbenchProject\group9_DM_Meshing.wbpj` + `group9_DM_Meshing_files\`：只交付几何、共享拓扑、网格、命名选择；**未赋 Al/Fe/Cu 材料、未施加热边界、未求解**。
   - 云图/中心线/热流：`第九组数据分析报告.md` 第 4 节；温度云图、热流密度云图、中心线温度/热流、q–ΔT 图、数据 CSV 均在交付目录。
-- **第一组**：Al–Fe–Cu 20–20–20 mm，二维纯固体导热 80/100/120 ℃；交付 `D:\热工综合实验\第一组_铝铁铜_20-20-20\`（Workbench 几何/网格已完成，未赋材料/边界/求解；Fluent 结果另有 case；以总手册 §3.1 为准）。**不要与第九组混用。**
+- **第一组**：Al–Fe–Cu 20–20–20 mm，二维纯固体导热 80/100/120 ℃；交付 `<project-root>\..\第一组_铝铁铜_20-20-20\`（Workbench 几何/网格已完成，未赋材料/边界/求解；Fluent 结果另有 case；以总手册 §3.1 为准）。**不要与第九组混用。**
 - 未完成：两组均无正式多网格独立性研究；仿真一 §7 待确认是否本次要以第九组为准。
 - 复现脚本：`仿真一\第九组分析结果\group9_analysis.jou`、`group9_build_wb.py`、`group9_mesh_mech.py`、`group9_mesh_wb.py`、`process_group9.py`、各 `group9_*.jou`（热流/中心线/云图 GUI）。
 
@@ -29,8 +30,8 @@
 
 - **必读**：`仿真二\仿真二_ANSYS操作总结与Agent接管手册.md`、`仿真二\仿真二_第九组_二维速度云图\README_第九组_二维速度云图.md`、`仿真二_第九组_数据处理与分析.md`、子目录 README。
 - **交付目录**：`仿真二\仿真二_第九组_二维速度云图\`（含 `出口温度随流速_工况二\`、`出口温度随热流密度_工况一\`、`相关参数表_工况二\`）。
-- **有效工作目录（ASCII）**：`C:\Users\67682\ansys-fluent-auto\sim2_g9_2d\` 及 `...\q15_velocity_series\`。
-  - **作废目录（勿用）**：`C:\Users\67682\ansys-fluent-auto\sim2_g9\`（3D 准二维薄片、23 列、覆盖写失败）、`C:\Users\67682\ansys-wb-auto\sim2_g9_wb\`。
+- **有效工作目录（ASCII）**：`%USERPROFILE%\ansys-fluent-auto\sim2_g9_2d\` 及 `...\q15_velocity_series\`。
+  - **作废目录（勿用）**：`%USERPROFILE%\ansys-fluent-auto\sim2_g9\`（3D 准二维薄片、23 列、覆盖写失败）、`%USERPROFILE%\ansys-wb-auto\sim2_g9_wb\`。
 - **口径（经用户确认，改动前先问）**：
   - 通道 700×36.4 mm，22 列圆柱 R=4 mm，列距 30 mm（x=30..660），每列 3 个、竖向圆心距 12 mm；奇数列 y=4.5/16.5/28.5 mm，偶数列 y=7.9/19.9/31.9 mm（±1.7 mm 错列，最小间隙 0.5 mm）。
   - 二维纯流体域；上下壁 `heated_walls`（x≤0.7 m）恒热流；圆柱 `cylinders` 绝热无滑移；计算域在 700 mm 后加 150 mm 绝热延长段，出口取 x=0.85 m；压降仍按 700 mm（x=0.7 线面）。
@@ -61,7 +62,7 @@
 - 分组：1–11 组=结构1–11（入口 25 ℃）；12–16 组=结构1–5（入口 35 ℃）。
 - **第九组 = 结构9**：翅高 30、翅厚（宽）4、间距 5、阵列长 94、流动长 60、基板厚 2 mm；N=(94+5)/(4+5)=11 片；热源 100×60×3 mm 铝，体积热源 q'''=560000 W/m³ 基准（工况1 另有 280000/1000000/1400000 未算）；空气默认常物性。
   - 交付：`仿真三\第九组_结构9_基准工况\`（`fin_struct9_base_0p4ms_q560000.cas.h5/.dat.h5` 含 5 个云图对象+3 个平面；`fin_struct9_v0p2/v0p3/v0p5_q560000`；5 张云图；h–V 的 `.xy/.csv/.png`；`DesignModeler模型\`；`脚本与网格\`）。
-  - 工作目录：`C:\Users\67682\ansys-wb-auto\sim3_g9_wb\`（DM 建模）、`C:\Users\67682\ansys-fins-auto\sim3_g9\`（网格/Fluent/后处理/绘图）。
+  - 工作目录：`%USERPROFILE%\ansys-wb-auto\sim3_g9_wb\`（DM 建模）、`%USERPROFILE%\ansys-fins-auto\sim3_g9\`（网格/Fluent/后处理/绘图）。
   - 网格：脚本共形六面体，251,120 节点 / 238,896 Hex8 / 728,718 面；`/mesh/check` 无负体积，总网格体积 1.183×10⁻³ m³。
   - Fluent：3ddp、稳态、能量开、**标准 k-ε**、流固耦合壁面；物性 Fluent 默认 air（ρ=1.225, cp=1006.43, k=0.0242, μ=1.7894e-5）与 aluminum；入口 0.4 m/s、298.15 K、湍流 5%/水力直径 0.0086 m；出口 0 Pa；`reyuan` 体积热源 560000 W/m³。
   - 收敛：初算 `/solve/iterate 100` 提前停，随后 Scheme 循环 200 次单步；能量不平衡 0.0002%（Q=10.08 W）；变流速各档独立进程从基准 case 读入、改 vmag、`iterate 100 + 100 次单步`。
@@ -79,11 +80,11 @@
   - 交付：`仿真四\仿真四_第九组_结构与温度云图\`；本次只算 **0.08 m/s**：初算 54 步 `converged` 但能量不平衡 9.33%；`fullconv_g9.jou` 补 400 步（累计 454）后 Q_fluid=2.436000 W = Q_in，不平衡 1.7×10⁻⁵ %。
   - 关键值（0.08 m/s）：p_in=71.634398 Pa → Δp=71.634 Pa；Tout_mw=302.45568 K=29.31 ℃；heat_base 面积加权平均 343.79103 K=70.64 ℃；facet-max 84.01 ℃；界面平均 70.44 ℃；ṁ=4.0295338×10⁻⁵ kg/s；Q_in=qA=200000×(0.00087×0.014)=2.436 W。
   - 云图：速度 `vel_g9`（velocity_midplane，0–0.16 m/s）；外表面温度 `temp_g9`（14.85–84.00 ℃）；中心面温度 `temp_mid_g9`；带对象算例 `sim4_g9_v0p08_all_contours.cas.h5/.dat.h5`。
-  - 工作目录：`C:\Users\67682\ansys-wb-auto\sim4_g9_wb\`、`C:\Users\67682\ansys-fluent-auto\sim4_g9\`（按总手册/仿真四手册约定；如不存在以交付目录内日志与脚本为准）。
+  - 工作目录：`%USERPROFILE%\ansys-wb-auto\sim4_g9_wb\`、`%USERPROFILE%\ansys-fluent-auto\sim4_g9\`（按总手册/仿真四手册约定；如不存在以交付目录内日志与脚本为准）。
   - 未做：0.06/0.10 m/s 三档汇总、压降-流速/基底温度-流速图、第（6）项参数表（可复用第十组脚本仅改速度与输出名）；无网格无关性。
 - **第十组 = 结构10**：水通道 1.00×0.67×16 mm，铝基底 1.00×0.20×16 mm，Dh 名义 0.8 mm，q=20 W/cm²，入口 288 K；三档 0.06/0.08/0.10 m/s 全收敛（各补 400 步，累计 486/457/527）。
   - 交付：`仿真四\仿真四_第十组_结构与温度云图\`（`Fluent_温度云图\`、`Fluent_压降流速分析\`、`Fluent_基底温度流速分析\`、`Excel_相关参数汇总\`、`日志与脚本\`、`Workbench_DM建模\`、两个 README/避坑总结）。
-  - 工作目录：`C:\Users\67682\ansys-wb-auto\sim4_g10_wb\`、`C:\Users\67682\ansys-fluent-auto\sim4_g10\`。
+  - 工作目录：`%USERPROFILE%\ansys-wb-auto\sim4_g10_wb\`、`%USERPROFILE%\ansys-fluent-auto\sim4_g10\`。
   - 关键值（全收敛）：
     | u m/s | Δp Pa | Tout_mw ℃ | 基底平均 ℃ | 基底最高 ℃ | 界面平均 ℃ | f | Nu | R K/W | P_pump W | 不平衡 % |
     |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -100,9 +101,9 @@
 ## 5. 其他目录/工作目录
 
 - `肋片导入\`：`leipian.x_t`、`leipian.wbpj` + `leipian_import_files\`（几何导入草稿；使用前确认是否完成网格/物理设置）。
-- Workbench 历史工作目录 `C:\Users\67682\ansys-wb-auto\`：`group1_wb`、`group9_wb`、`leipian_wb`、`microchannel_group1_wb`、`sim2_g9_wb`（作废）、`sim3_g9_wb`、`sim4_g9_wb`、`sim4_g10_wb`、`box_static_demo*` 等 + `run_wb.ps1`（旧硬编码 2027）。换机/新任务优先 `%USERPROFILE%\ansys-auto\`。
-- Fluent 历史工作目录 `C:\Users\67682\ansys-fluent-auto\`：`group1`、`microchannel_group1`、`sim2_g9`（作废）、`sim2_g9_2d`（有效）、`sim3_g9`、`sim4_g9`、`sim4_g10` 等；`C:\Users\67682\ansys-fins-auto\sim3_g9\`（仿真三）。
-- 旧 `/workspace` 无关；跨电脑这些 `C:\Users\67682\...` 路径可能不存在，以交付目录里复制的脚本/日志和 `ANSYS_AutoSetup` 生成的新工作目录为准。
+- Workbench 历史工作目录 `%USERPROFILE%\ansys-wb-auto\`：`group1_wb`、`group9_wb`、`leipian_wb`、`microchannel_group1_wb`、`sim2_g9_wb`（作废）、`sim3_g9_wb`、`sim4_g9_wb`、`sim4_g10_wb`、`box_static_demo*` 等 + `run_wb.ps1`（旧硬编码 2027）。换机/新任务优先 `%USERPROFILE%\ansys-auto\`。
+- Fluent 历史工作目录 `%USERPROFILE%\ansys-fluent-auto\`：`group1`、`microchannel_group1`、`sim2_g9`（作废）、`sim2_g9_2d`（有效）、`sim3_g9`、`sim4_g9`、`sim4_g10` 等；`%USERPROFILE%\ansys-fins-auto\sim3_g9\`（仿真三）。
+- 跨电脑这些 `%USERPROFILE%\...` 历史路径可能不存在，以交付目录里复制的脚本/日志和 `ANSYS_AutoSetup` 生成的新工作目录为准。
 
 ## 6. 四项实验通用公式/要求速记
 

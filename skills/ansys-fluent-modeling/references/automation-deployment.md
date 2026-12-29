@@ -1,6 +1,6 @@
 # ANSYS 自动化接口部署参考（ANSYS_AutoSetup）
 
-部署包位置：`D:\热工综合实验\ansys\ANSYS_AutoSetup\`
+部署包位置：本仓库根目录（`ANSYS_AutoSetup\`）
 
 | 文件 | 说明 |
 |---|---|
@@ -56,7 +56,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Setup-AnsysAuto.ps1 -DryRu
 3. 卸载表 `HKLM/HKCU\...\Uninstall\*` 中 DisplayName/Publisher/PSChildName 含 `ANSYS` 的条目，从 InstallLocation/UninstallString/DisplayIcon/InstallSource 提取 `v###` 路径。
 4. 固定磁盘（`Get-PSDrive -PSProvider FileSystem` 的 `X:\`）扫描：
    - `X:\ANSYS Inc`、`X:\Program Files\ANSYS Inc`、`X:\Program Files (x86)\ANSYS Inc`
-   - 盘符根下名称含 `ANSYS` 的目录（如 `D:\ANSYS2027`）本身及其下 `ANSYS Inc`
+   - 盘符根下名称含 `ANSYS` 的目录（如 `X:\ANSYS2027`、`C:\Program Files\ANSYS Inc`）本身及其下 `ANSYS Inc`
    - 在这些目录下寻找 `v###` 子目录
 5. 校验候选：目录叶子必须匹配 `^v(\d{3})$`，并且至少存在以下之一：
    - `fluent\ntbin\win64\fluent.exe`
@@ -126,7 +126,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Setup-AnsysAuto.ps1 -DryRu
 
 ## 7. 实测记录（2027 R1，Windows 10/11，PowerShell 5.1）
 
-- 探测：`D:\ANSYS2027\ANSYS Inc\v271`，来源 `env AWP_ROOT271`；Fluent/RunWB2/CPython 3.13.15/mapdlDir 均找到。
+- 探测：`<ANSYS_ROOT>\v271`（示例路径，实际安装位置因机器而异），来源 `env AWP_ROOT271`；Fluent/RunWB2/CPython 3.13.15/mapdlDir 均找到。
 - `AWP_ROOT271` 用户级写入成功；沿用进程已有许可证 `1055@localhost`。
 - `-SmokeTest`：`RunWB2.exe -B -R examples\wb_smoke_271.py` 退出码 0，约 15.3 s，输出文件生成。
 - ANSYS CPython 3.13.15 成功创建 venv；pip 安装（默认 PyPI，约 3 分 17 秒）并 import 通过：
@@ -165,7 +165,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Setup-AnsysAuto.ps1 -DryRu
 
 ```powershell
 $env:ANSYSLMD_LICENSE_FILE = '1055@localhost'          # 换成目标机许可证
-$env:AWP_ROOT271 = 'D:\ANSYS2027\ANSYS Inc\v271'       # 按实际版本/路径
+$env:AWP_ROOT271 = 'C:\Program Files\ANSYS Inc\v271'   # 按实际版本/安装路径修改
 $fl = "$env:AWP_ROOT271\fluent\ntbin\win64\fluent.exe"
 $wb = "$env:AWP_ROOT271\Framework\bin\Win64\RunWB2.exe"
 $py = "$env:AWP_ROOT271\commonfiles\CPython\3_13\winx64\Release\python\python.exe"

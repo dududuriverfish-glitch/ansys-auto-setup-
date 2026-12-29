@@ -179,7 +179,7 @@ $py = "$env:USERPROFILE\ansys-auto\venv\Scripts\python.exe"
 - **默认版本 = 探测到的最高版本**；如想固定默认版本，可修改 `config.json` 里的 `defaultVersion`，或临时设置 `$env:ANSYS_AUTO_VERSION = '241'`，或每次传 `-Version`。
 - **中文路径**：脚本会警告但不阻止；自动化 journal、临时文件建议放在 `ansys-auto\work\*` 这类 ASCII 目录。
 - **网络**：pip 安装需要能访问 PyPI（或 `-PipIndexUrl` 镜像）；离线环境请用 `-SkipPip`/`-SkipPython`，或在有网机器准备好 venv 后整体拷走（注意 venv 绑定本机路径，推荐使用 `pip download`/离线 wheel）。
-- **注册表/磁盘探测**：一般 20 秒左右；如果安装在非标准盘符/目录且未被环境变量或注册表记录，可能探测不到，可先手动设置 `AWP_ROOT###` 再运行，或把安装路径写成 `v###` 结构（如 `D:\ANSYS2027\ANSYS Inc\v271`）。
+- **注册表/磁盘探测**：一般 20 秒左右；如果安装在非标准盘符/目录且未被环境变量或注册表记录，可能探测不到，可先手动设置 `AWP_ROOT###` 再运行，或把安装路径写成 `v###` 结构（如默认安装示例 `C:\Program Files\ANSYS Inc\v271`）。
 - **PowerShell 执行策略**：直接运行 `.ps1` 若被阻止，用 `Setup-AnsysAuto.bat`（内部已加 `-ExecutionPolicy Bypass`）或 `powershell -ExecutionPolicy Bypass -File ...`。
 - **`-SmokeTest`** 会真正启动一次 Workbench 批处理并占用许可证；许可证服务不可用时该项会标为未通过，但不影响其它配置。
 - **ANSYS 版本差异**：RunWB2 / Fluent 参数在 2020–2027 间可能有细节差异；本脚本只封装通用的 `-B -F -R` 与 Fluent journal 启动方式，具体命令仍以目标版本帮助/日志为准。
@@ -196,9 +196,13 @@ $py = "$env:USERPROFILE\ansys-auto\venv\Scripts\python.exe"
 
 ## 已验证
 
-- 本机环境：Windows、PowerShell 5.1、ANSYS 2027 R1（`D:\ANSYS2027\ANSYS Inc\v271`）
+- 本机环境：Windows、PowerShell 5.1、ANSYS 2027 R1（v271，安装位置因机器而异）
 - 已实际验证：自动探测、`AWP_ROOT271` 设置、包装脚本生成、Workbench 批处理冒烟测试通过、ANSYS 自带 CPython 3.13 创建 venv、pip 安装 `ansys-fluent-core 0.45.1` / `ansys-mapdl-core 0.74.1` / `ansys-workbench-core 0.15.0` 并 import 通过。
 - 2020–2026 版本未在本机实装，仅按通用路径/变量规则编写；如遇差异请查看探测结果和日志。
+
+## 许可证
+
+本项目采用 [MIT License](LICENSE) 开源，详见仓库根目录的 `LICENSE` 文件。
 
 ## 声明
 

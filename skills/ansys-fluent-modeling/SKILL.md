@@ -1,14 +1,15 @@
 ---
 name: ANSYS Fluent 建模与自动化接管
-description: 在本项目（D:\热工综合实验\ansys）中用 ANSYS Fluent/Workbench 做建模、网格、求解、后处理与自动化接管。包含 ANSYS 自动化接口一键部署（ANSYS_AutoSetup）、Fluent TUI 已验证命令、收敛验收与避坑清单、四个仿真实验/各组的当前状态索引。任务涉及 ANSYS、Fluent、Workbench、DesignModeler、Mechanical、仿真一/二/三/四项、网格、case/data、云图、换热/压降分析或部署 ANSYS 自动化环境时使用。
+description: 在热工综合实验项目中用 ANSYS Fluent/Workbench 做建模、网格、求解、后处理与自动化接管。包含 ANSYS 自动化接口一键部署（ANSYS_AutoSetup）、Fluent TUI 已验证命令、收敛验收与避坑清单、四个仿真实验/各组的当前状态索引。任务涉及 ANSYS、Fluent、Workbench、DesignModeler、Mechanical、仿真一/二/三/四项、网格、case/data、云图、换热/压降分析或部署 ANSYS 自动化环境时使用。
 ---
 
 # ANSYS Fluent 建模与自动化接管
 
-本 skill 是 `D:\热工综合实验\ansys` 项目的操作入口。目标：让新的 Agent 在几分钟内判断当前环境、部署或复用自动化接口、找到正确的既有脚本/算例，并按已验证流程建模、求解、验收、后处理与交付。
+本 skill 是热工综合实验项目的操作入口。目标：让新的 Agent 在几分钟内判断当前环境、部署或复用自动化接口、找到正确的既有脚本/算例，并按已验证流程建模、求解、验收、后处理与交付。
 
-> 基准环境：ANSYS 2027 R1（`D:\ANSYS2027\ANSYS Inc\v271`），Windows + PowerShell 5.1。  
-> 已有成果覆盖 ANSYS 2020 R1–2027 R1（v201–v271）的通用部署脚本；实际手工验证主要在 2027 R1。
+> 基准环境：ANSYS 2027 R1（默认安装形如 `C:\Program Files\ANSYS Inc\v271`，按实际安装路径调整），Windows + PowerShell 5.1。  
+> 已有成果覆盖 ANSYS 2020 R1–2027 R1（v201–v271）的通用部署脚本；实际手工验证主要在 2027 R1。  
+> 路径占位符：`<project-root>` = 原热工实验项目资料根目录（手册、四个仿真目录等，本仓库不包含这些资料的副本）；`%USERPROFILE%` / `$HOME` = 当前用户目录；`C:\Program Files\ANSYS Inc\v271` = 默认安装路径示例。
 
 ## 0. 三条铁律（先记住）
 
@@ -20,7 +21,7 @@ description: 在本项目（D:\热工综合实验\ansys）中用 ANSYS Fluent/Wo
 
 ## 1. 接手第一时间读什么
 
-按顺序读（均在项目根目录 `D:\热工综合实验\ansys\` 下）：
+按顺序读（均在项目根目录 `<project-root>\` 下）：
 
 1. `ANSYS_使用方法与项目交接总手册.md` —— 总环境、项目索引、Fluent TUI、Workbench 要点、易错状态纠正。
 2. `四项仿真实验背景要求与ANSYS工作思路.md` —— 四项实验的指导书参数、公式、单位换算、待确认事项。
@@ -38,7 +39,7 @@ description: 在本项目（D:\热工综合实验\ansys）中用 ANSYS Fluent/Wo
 
 ## 2. 自动化接口部署（ANSYS_AutoSetup）
 
-部署脚本已写好并测试过：`D:\热工综合实验\ansys\ANSYS_AutoSetup\`。
+部署脚本已写好并测试过：`<project-root>\ANSYS_AutoSetup\`。
 
 | 文件 | 用途 |
 |---|---|
@@ -52,11 +53,11 @@ description: 在本项目（D:\热工综合实验\ansys）中用 ANSYS Fluent/Wo
 
 ```powershell
 # 推荐：双击 Setup-AnsysAuto.bat；或：
-powershell -NoProfile -ExecutionPolicy Bypass -File "D:\热工综合实验\ansys\ANSYS_AutoSetup\Setup-AnsysAuto.ps1" -License "1055@localhost" -SmokeTest
+powershell -NoProfile -ExecutionPolicy Bypass -File "<project-root>\ANSYS_AutoSetup\Setup-AnsysAuto.ps1" -License "1055@localhost" -SmokeTest
 ```
 
 - 本机/实验室常用许可证：`1055@localhost`。**换电脑时**许可证地址可能不同：传该机器的 `-License`，或不传而沿用已有的 `ANSYSLMD_LICENSE_FILE`。
-- **本机已实际部署完成**（2026-12-29）：`C:\Users\67682\ansys-auto\` 已存在，`AWP_ROOT271` 与 `ANSYSLMD_LICENSE_FILE=1055@localhost` 已写入用户级环境变量，`venv` 已安装并校验 `ansys-fluent-core 0.45.1 / ansys-mapdl-core 0.74.1 / ansys-workbench-core 0.15.0`，Workbench 冒烟测试通过。直接使用 §2.3 的命令即可；**其它电脑仍需重新运行部署脚本**。
+- **本机已实际部署完成**（2026-12-29）：`%USERPROFILE%\ansys-auto\` 已存在，`AWP_ROOT271` 与 `ANSYSLMD_LICENSE_FILE=1055@localhost` 已写入用户级环境变量，`venv` 已安装并校验 `ansys-fluent-core 0.45.1 / ansys-mapdl-core 0.74.1 / ansys-workbench-core 0.15.0`，Workbench 冒烟测试通过。直接使用 §2.3 的命令即可；**其它电脑仍需重新运行部署脚本**。
 - 只配部分版本：`-Versions 241,271` 或 `-Versions "2024R1","2027R1"`。
 - 常用开关：`-DryRun`（只探测不改）、`-WorkRoot "<ASCII路径>"`（默认 `%USERPROFILE%\ansys-auto`）、`-SkipPython`、`-SkipPip`、`-SkipWrappers`、`-SmokeTest`（真正启动一次 Workbench 批处理，约 15–30 s，占一次许可证）、`-PipIndexUrl "<镜像>"`、`-BasePython "<python.exe>"`。
 
@@ -77,7 +78,7 @@ ansys-auto/
 ├── QuickStart.txt, logs/, work/{wb,fluent}/, examples/, venv/
 ```
 
-4. **生成包装脚本**，不再写死 `D:\ANSYS2027\...` 或版本。
+4. **生成包装脚本**，不再写死安装路径（如 `C:\Program Files\ANSYS Inc\v271`）或版本。
 5. **配置 Python API**：优先用 ANSYS 自带 CPython，其次系统 Python 3.9+（排除 WindowsApps 占位符）→ 建 `venv` → `pip install ansys-fluent-core ansys-mapdl-core ansys-workbench-core` → import 校验并写报告。`-SkipPip` 只建 venv；pip 失败不影响 Workbench/Fluent 包装脚本。
 6. **可选冒烟测试**（`-SmokeTest`）：用默认版本跑一个最小的 Workbench Python 批处理确认许可证与链路。
 
@@ -113,15 +114,16 @@ ansys-auto/
 - 脚本**不会安装 ANSYS**，也**无法生成许可证**；`-License` 只是设置 `ANSYSLMD_LICENSE_FILE`。
 - 老版本 ANSYS（2020–2021）自带 CPython 可能是 3.7/3.8，最新 PyFluent/PyWorkbench 可能装不上或无法连接；此时用系统 Python 3.10+ 配合 `-BasePython`，并注意 PyFluent 主要支持较新的 Fluent、PyWorkbench 主要支持较新的 Workbench。PyMAPDL 仅对装了 MAPDL 的版本有效。
 - 探测不到时：先 `-DryRun`；确认安装目录形如 `...\ANSYS Inc\v241`；也可手动建 `AWP_ROOT241` 后重跑。
-- 本机旧包装 `C:\Users\67682\ansys-wb-auto\run_wb.ps1` 仍写死 2027 路径；跨电脑优先用 `%USERPROFILE%\ansys-auto\` 下的新包装。
+- 本机旧包装 `%USERPROFILE%\ansys-wb-auto\run_wb.ps1` 仍写死 2027 路径；跨电脑优先用 `%USERPROFILE%\ansys-auto\` 下的新包装。
 - **手工兜底（本机 2027 R1 实测值）**：
 
 ```powershell
 $env:ANSYSLMD_LICENSE_FILE = '1055@localhost'
-$env:AWP_ROOT271 = 'D:\ANSYS2027\ANSYS Inc\v271'
-$fl = 'D:\ANSYS2027\ANSYS Inc\v271\fluent\ntbin\win64\fluent.exe'
-$wb = 'D:\ANSYS2027\ANSYS Inc\v271\Framework\bin\Win64\RunWB2.exe'
-$py = 'D:\ANSYS2027\ANSYS Inc\v271\commonfiles\CPython\3_13\winx64\Release\python\python.exe'
+$ansysRoot = 'C:\Program Files\ANSYS Inc\v271'   # 按实际安装路径修改
+$env:AWP_ROOT271 = $ansysRoot
+$fl = "$ansysRoot\fluent\ntbin\win64\fluent.exe"
+$wb = "$ansysRoot\Framework\bin\Win64\RunWB2.exe"
+$py = "$ansysRoot\commonfiles\CPython\3_13\winx64\Release\python\python.exe"
 ```
 
 本机 CPython 3.13 自带 numpy/scipy/matplotlib/PIL/gmsh 5.0.0，**没有 openpyxl/xlsxwriter**（Excel 用 PowerShell COM 或 WPS 生成，见 `references/fluent-tui.md`）。Mechanical 内嵌为 IronPython 2.7.4（**不支持 f-string**）。Fluent 日志通常为 **UTF-16**（Python 用 `raw.decode("utf-16")`）。PowerShell 5.1 含中文的 `.ps1` 必须存 **UTF-8 with BOM**。
@@ -136,7 +138,7 @@ $py = 'D:\ANSYS2027\ANSYS Inc\v271\commonfiles\CPython\3_13\winx64\Release\pytho
 
 1. 确认组别/结构编号/入口温度/热流密度/速度工况/是否复用已有算例；所有参数从指导书与用户确认，不混用组别。
 2. 核对单位：`5 W/cm² = 50 000 W/m²`、`20 W/cm² = 200 000 W/m²`；体积热源是 `W/m³`，不是壁面 `W/m²`；温度报告多为 K（`°C = K − 273.15`）。
-3. **自动化工作目录用纯 ASCII**（如 `%USERPROFILE%\ansys-auto\work\fluent\<case>\` 或既有的 `C:\Users\67682\ansys-fluent-auto\<case>\`）；算完再复制到中文交付目录。保留原始 `.cas/.dat/.wbpj`，不要直接覆盖。
+3. **自动化工作目录用纯 ASCII**（如 `%USERPROFILE%\ansys-auto\work\fluent\<case>\` 或既有的 `%USERPROFILE%\ansys-fluent-auto\<case>\`）；算完再复制到中文交付目录。保留原始 `.cas/.dat/.wbpj`，不要直接覆盖。
 4. 新算例先建新目录或加后缀，不覆盖旧算例；写 journal/含中文脚本用 `write`/`edit` 工具或显式 UTF-8（`.ps1` 带 BOM），不要用 PS 5.1 默认 `Get-Content/Set-Content` 改中文文件。
 
 ### 3.2 网格路线（两条，均已验证）
@@ -144,12 +146,12 @@ $py = 'D:\ANSYS2027\ANSYS Inc\v271\commonfiles\CPython\3_13\winx64\Release\pytho
 **路线 A（推荐）：Python 脚本直接生成 Fluent ASCII `.msh`**
 
 - 2D gmsh 三角形网格 + 自写 Fluent ASCII 2D 转换器：模板
-  - `D:\热工综合实验\ansys\仿真二\仿真二_第九组_二维速度云图\make_mesh_g9_2d.py`
+  - `<project-root>\仿真二\仿真二_第九组_二维速度云图\make_mesh_g9_2d.py`
   - 带出口延长段/光管：`...\出口温度随流速_工况二\make_mesh_ext.py`、`make_mesh_plain.py`
   - 关键坑：gmsh 5.0 的 `Curvature` 场没有 `CurvesList` 选项，用 `Distance` + `Threshold` 场；三角形节点 CCW，内部面 `c0/c1` 方向按文档；跑完检查 `MESH_DONE`。
 - 3D 共形六面体解析网格：模板
-  - `D:\热工综合实验\ansys\仿真三\第九组_结构9_基准工况\脚本与网格\make_fin_mesh_g9.py`
-  - `D:\热工综合实验\ansys\仿真四\仿真四_第十组_结构与温度云图\日志与脚本\generate_mesh.py`
+  - `<project-root>\仿真三\第九组_结构9_基准工况\脚本与网格\make_fin_mesh_g9.py`
+  - `<project-root>\仿真四\仿真四_第十组_结构与温度云图\日志与脚本\generate_mesh.py`
   - `.msh` 用 `(12 ...)` 定义 cell zone、`(45 ...)` 声明 fluid/solid 名称；内部界面 wall 两侧均有 cell 时 Fluent 读入会自动拆分并生成 `wall-N-shadow` 名称，**必须先读入确认实际 zone/shadow 名**再写边界设置。
 - 用 ANSYS CPython 运行网格脚本（或部署后的 `venv` 里带 gmsh 的解释器，按实际环境确认）。
 
@@ -258,9 +260,9 @@ $py = 'D:\ANSYS2027\ANSYS Inc\v271\commonfiles\CPython\3_13\winx64\Release\pytho
 
 | 位置 | 内容/状态 | 关键参考 |
 |---|---|---|
-| `ANSYS_AutoSetup\` | 新增便携自动化部署脚本；本机已实际部署到 `C:\Users\67682\ansys-auto\`（2027 R1，探测/env/包装/WB 冒烟/venv+pip 全通过）；换机先运行它 | `ANSYS_AutoSetup\README.md`、`references\automation-deployment.md` |
-| `仿真一\第九组分析结果\` | 实验一第九组 Al–Fe–Cu 30–15–15 mm，二维纯固体稳态导热，80/100/120 °C 三工况已完成；Fluent 与 Workbench 几何网格分开；第一组 20–20–20 在 `D:\热工综合实验\第一组_铝铁铜_20-20-20\` | `第九组数据分析报告.md`、总手册 |
-| `仿真二\仿真二_第九组_二维速度云图\` | 实验二第九组（结构3 圆柱挡流板 + 材质3 铝管）真二维 gmsh+Fluent 2D（Realizable k-ε）；速度/温度云图、出口温度-流速/热流曲线、参数表 Excel 已完成；纯流体、未建铝壁、未做网格无关性；有效工作目录 `C:\Users\67682\ansys-fluent-auto\sim2_g9_2d\`；旧 `sim2_g9`、`sim2_g9_wb` **作废** | `仿真二\仿真二_ANSYS操作总结与Agent接管手册.md`、各子目录 README |
+| `ANSYS_AutoSetup\` | 新增便携自动化部署脚本；本机已实际部署到 `%USERPROFILE%\ansys-auto\`（2027 R1，探测/env/包装/WB 冒烟/venv+pip 全通过）；换机先运行它 | `ANSYS_AutoSetup\README.md`、`references\automation-deployment.md` |
+| `仿真一\第九组分析结果\` | 实验一第九组 Al–Fe–Cu 30–15–15 mm，二维纯固体稳态导热，80/100/120 °C 三工况已完成；Fluent 与 Workbench 几何网格分开；第一组 20–20–20 在 `<project-root>\..\第一组_铝铁铜_20-20-20\` | `第九组数据分析报告.md`、总手册 |
+| `仿真二\仿真二_第九组_二维速度云图\` | 实验二第九组（结构3 圆柱挡流板 + 材质3 铝管）真二维 gmsh+Fluent 2D（Realizable k-ε）；速度/温度云图、出口温度-流速/热流曲线、参数表 Excel 已完成；纯流体、未建铝壁、未做网格无关性；有效工作目录 `%USERPROFILE%\ansys-fluent-auto\sim2_g9_2d\`；旧 `sim2_g9`、`sim2_g9_wb` **作废** | `仿真二\仿真二_ANSYS操作总结与Agent接管手册.md`、各子目录 README |
 | `仿真三\第九组_结构9_基准工况\`、`第十组_结构10_基准工况\` | 实验三翅片散热器：第九组结构9 已完成 DM 真实建模、脚本共形六面体网格（238,896 单元）、Fluent 共轭传热基准 + 0.2/0.3/0.4/0.5 m/s 四档、云图与 h–V 曲线；第十组为只读参考（其参考脚本用 3 mm 基板+27 mm 翅，第九组按指导书用 2+30）；q 其他工况/其他结构未算；无网格无关性 | `仿真三\ANSYS操作总结与Agent接管手册_仿真三.md`、`结果说明_结构9_基准工况.md` |
 | `仿真四\仿真四_第九组_结构与温度云图\` | 实验四第九组 = 结构9（0.87×0.58×14 mm），DM+Mechanical 扫掠六面体 32,000 Hex8；Fluent 0.08 m/s 共轭传热全收敛（补 400 步）、速度/温度云图与带对象 case 已完成；0.06/0.10 m/s 与参数表未做 | `README_第九组_说明.md`、`仿真四\ANSYS流程与避坑总结_.md` |
 | `仿真四\仿真四_第十组_结构与温度云图\` | 实验四第十组 = 结构10（1.00×0.67×16 mm），三档 0.06/0.08/0.10 m/s 全收敛、云图、压降-流速/基底温度-流速图、Excel 参数表已完成；仅此组三档，其他组未算；无网格无关性 | `README_第十组_说明.md`、`ANSYS流程与避坑总结_第十组.md` |
@@ -319,8 +321,8 @@ $py = 'D:\ANSYS2027\ANSYS Inc\v271\commonfiles\CPython\3_13\winx64\Release\pytho
 
 项目内更原始但更详细的资料（以磁盘实际文件为准）：
 
-- `D:\热工综合实验\ansys\ANSYS_使用方法与项目交接总手册.md`
-- `D:\热工综合实验\ansys\ANSYS_AutoSetup\README.md`
-- `D:\热工综合实验\ansys\仿真二\仿真二_ANSYS操作总结与Agent接管手册.md`
-- `D:\热工综合实验\ansys\仿真三\ANSYS操作总结与Agent接管手册_仿真三.md`
-- `D:\热工综合实验\ansys\仿真四\ANSYS流程与避坑总结_.md`
+- `<project-root>\ANSYS_使用方法与项目交接总手册.md`
+- `<project-root>\ANSYS_AutoSetup\README.md`
+- `<project-root>\仿真二\仿真二_ANSYS操作总结与Agent接管手册.md`
+- `<project-root>\仿真三\ANSYS操作总结与Agent接管手册_仿真三.md`
+- `<project-root>\仿真四\ANSYS流程与避坑总结_.md`

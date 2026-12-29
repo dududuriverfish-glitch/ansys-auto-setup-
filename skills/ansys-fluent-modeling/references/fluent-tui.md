@@ -6,9 +6,10 @@
 
 ```powershell
 $env:ANSYSLMD_LICENSE_FILE = '1055@localhost'
-$env:AWP_ROOT271 = 'D:\ANSYS2027\ANSYS Inc\v271'
-$fl = 'D:\ANSYS2027\ANSYS Inc\v271\fluent\ntbin\win64\fluent.exe'
-$py = 'D:\ANSYS2027\ANSYS Inc\v271\commonfiles\CPython\3_13\winx64\Release\python\python.exe'
+$ansysRoot = 'C:\Program Files\ANSYS Inc\v271'   # 按实际安装路径修改
+$env:AWP_ROOT271 = $ansysRoot
+$fl = "$ansysRoot\fluent\ntbin\win64\fluent.exe"
+$py = "$ansysRoot\commonfiles\CPython\3_13\winx64\Release\python\python.exe"
 ```
 
 - 2D 批处理：`& $fl 2ddp -gu -t4 -driver null -i "C:\...\job.jou" *> "C:\...\job.log"`
@@ -228,8 +229,7 @@ yz-plane
 ### 6.1 Workbench 批处理骨架
 
 ```powershell
-& 'C:\Users\67682\ansys-wb-auto\run_wb.ps1' -Script 'C:\...\build_dm_geometry.py' -LogFile 'C:\...\build_console.log'
-# 或部署后的: & "$HOME\ansys-auto\run_wb.ps1" -Script ... -Version 2027R1
+& "$HOME\ansys-auto\run_wb.ps1" -Script 'C:\...\build_dm_geometry.py' -LogFile 'C:\...\build_console.log' -Version 2027R1
 ```
 
 - `RunWB2.exe -B [-F <工程>] -R <脚本>`；经 `cmd /c` 并把 stdout/stderr 合并写日志更稳。
