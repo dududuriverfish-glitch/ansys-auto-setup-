@@ -1,0 +1,23 @@
+# Local caches / generated files
+logs/
+venv/
+work/
+examples/
+config.json
+QuickStart.txt
+AnsysAuto.Common.ps1
+run_wb.ps1
+run_fluent.ps1
+ansys-env.ps1
+python_api_check.py
+
+# Logs
+*.log
+*.trn
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
