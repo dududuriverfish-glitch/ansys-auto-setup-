@@ -246,6 +246,16 @@ $env:ANSYSLMD_LICENSE_FILE = '1055@许可证服务器地址'
 - 已实际验证：自动探测、`AWP_ROOT271` 设置、包装脚本生成、Workbench 批处理冒烟测试通过、ANSYS 自带 CPython 3.13 创建 venv、pip 安装 `ansys-fluent-core 0.45.1` / `ansys-mapdl-core 0.74.1` / `ansys-workbench-core 0.15.0` 并 import 通过。
 - 2020–2026 版本未在本机实装，仅按通用路径/变量规则编写；如遇差异请查看探测结果和日志。
 
+## AI 生成声明
+
+本仓库的脚本、文档及配套 Skill（包括 `Setup-AnsysAuto.ps1`、`README.md` 与 `skills/ansys-fluent-modeling/` 下的内容）是在人工提出需求、提供环境信息并参与测试反馈的过程中，由 **AI 编程助手辅助生成**的，可能同时包含人工修改。
+
+- 生成内容已尽力核对，并在 Windows + PowerShell 5.1 + ANSYS 2027 R1 环境中做过实际运行验证，但**不保证完全无误、完整或适用于所有环境**；使用前请自行审阅代码与文档，并在目标环境先做 `-DryRun` 或小范围测试。
+- 2020–2026 版本的探测与命令按通用规则编写，未逐一实机验证；不同 ANSYS 版本的命令细节可能有差异。
+- 脚本会修改当前用户级环境变量并调用 ANSYS / Python 等外部程序；请在了解其行为后使用，重要工作前备份现有配置。
+- 因使用本仓库内容造成的任何直接或间接损失，作者不承担责任；ANSYS 软件与许可证等第三方授权由使用者自行负责。
+- 发现错误或有改进建议，欢迎提交 Issue 或 Pull Request。
+
 ## 许可证
 
 本项目采用 [MIT License](LICENSE) 开源，详见仓库根目录的 `LICENSE` 文件。
