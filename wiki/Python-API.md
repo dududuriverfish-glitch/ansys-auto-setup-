@@ -30,7 +30,7 @@ $py = "$HOME\ansys-auto\venv\Scripts\python.exe"
 
 1. **寻找候选 Python**：
    - `-BasePython` 指定值（无效则回退自动寻找）
-   - 各选中版本的 ANSYS 自带 CPython（`commonfiles\CPython` / `CommonFiles\CPython` 下递归找 `python.exe`）
+   - ANSYS 2027 R1 自带 CPython（`commonfiles\CPython` / `CommonFiles\CPython` 下递归找 `python.exe`）
    - `py -3` launcher
    - `%LOCALAPPDATA%\Programs\Python\Python3*\python.exe`、`%ProgramFiles%\Python3*\python.exe`、`%ProgramFiles(x86)%\Python3*\python.exe`、`C:\Python3*\python.exe`
    - PATH 中的 `python.exe`（排除 WindowsApps 占位符）
@@ -56,11 +56,12 @@ $py = "$HOME\ansys-auto\venv\Scripts\python.exe"
 
 ## 版本兼容性（重要）
 
-- **PyFluent**：官方主要支持较新的 Fluent；**2020–2021 等老版本可能无法通过 Python API 启动**，2022 R2 及以上更可靠。脚本仍会安装最新包，但能否连接取决于实际 Fluent 版本和许可证。
-- **PyMAPDL**：仅对安装并配置了 **Mechanical APDL** 组件的版本有效；**`import ansys.mapdl.core` 成功 ≠ 本机装了 MAPDL**（没有 `ansys\bin\winx64` 目录时不能求解）。启动时通常需要 `AWP_ROOT###`（包装/环境脚本已处理）。如果只用 Fluent/Workbench，这一项可直接忽略。
-- **PyWorkbench**：需要较新的 Workbench 版本；老的 2020–2022 版本可能不兼容。
-- **Python 版本**：推荐 Python 3.10+；ANSYS 2025+ 自带 CPython 3.11/3.12/3.13 通常可用。较老 ANSYS 自带 CPython 可能是 3.7/3.8，最新版 PyFluent 可能装不上；请安装系统 Python 3.10+ 后用 `-BasePython` 指定。
-- 包安装成功不代表老版本 ANSYS 能被 Python API 驱动；老版本仍可用 RunWB2 / Fluent journal。
+- **仅验证 ANSYS 2027 R1（v271）**：当前项目只支持并测试 2027 R1，其它 ANSYS 版本不支持，也不承诺兼容。
+- **包版本不锁定**：部署脚本用 `pip install` 安装当前 Python 环境下最新的 `ansys-fluent-core`、`ansys-mapdl-core`、`ansys-workbench-core`，不会按 ANSYS 版本自动匹配。实测 2027 R1 + CPython 3.13 时导入通过的版本为 `ansys-fluent-core 0.45.1`、`ansys-mapdl-core 0.74.1`、`ansys-workbench-core 0.15.0`；之后 pip 装到更新版本时能否连接 2027 R1，需要以实际测试为准。
+- **校验只到 import 级**：`python_api_check.py` 只确认包能导入，不代表 PyFluent / PyWorkbench 能启动并连接 Fluent / Workbench。首次使用请实际启动一次会话或求解验证。
+- **PyMAPDL**：仅对安装并配置了 **Mechanical APDL** 组件的环境有效；**`import ansys.mapdl.core` 成功 ≠ 本机装了 MAPDL**（没有 `ansys\bin\winx64` 目录时不能求解）。启动时通常需要 `AWP_ROOT271`（包装/环境脚本已处理）。如果只用 Fluent / Workbench，这一项可直接忽略。
+- **Python 版本**：推荐 Python 3.10+；ANSYS 2027 R1 自带 CPython 3.13 通常可用。
+- 如需固定包版本，可在 venv 中手动 `pip install` 指定版本（例如 `ansys-fluent-core==<版本>`），并自行验证与 2027 R1 的连接。
 
 ## 离线/网络受限
 

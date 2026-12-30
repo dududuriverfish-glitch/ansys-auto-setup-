@@ -1,20 +1,22 @@
 ﻿<#
 .SYNOPSIS
-    Portable one-click ANSYS automation interface setup (ANSYS 2020 R1 - 2027 R1, Windows).
+    Portable ANSYS 2027 R1 (v271) automation interface setup (Windows).
 
 .DESCRIPTION
-    Detects installed ANSYS versions (v201 .. v271), sets user-level AWP_ROOTxxx and
+    Detects an installed ANSYS 2027 R1 (v271) installation, sets user-level AWP_ROOT271 and
     ANSYSLMD_LICENSE_FILE environment variables, creates an ASCII work directory,
     generates portable Workbench / Fluent wrappers, and optionally prepares a Python
     virtual environment with PyFluent / PyMAPDL / PyWorkbench.
+
+    Only ANSYS 2027 R1 (v271) is supported and verified; other ANSYS versions are not supported.
 
 .PARAMETER License
     License spec, e.g. "1055@localhost" or "C:\path\to\license.lic".
     If omitted, an existing ANSYSLMD_LICENSE_FILE is reused.
 
 .PARAMETER Versions
-    Only configure the listed versions, e.g. -Versions 241,271 or -Versions "2024R1","2027R1".
-    Default: all detected versions.
+    Optional; only ANSYS 2027 R1 (code 271) is supported, e.g. -Versions 271 or -Versions "2027R1".
+    Other versions are rejected.
 
 .PARAMETER WorkRoot
     ASCII working directory. Default: %USERPROFILE%\ansys-auto
@@ -44,7 +46,7 @@
     .\Setup-AnsysAuto.ps1 -License "1055@localhost" -SmokeTest
 
 .EXAMPLE
-    .\Setup-AnsysAuto.ps1 -Versions 241,271 -PipIndexUrl "https://pypi.tuna.tsinghua.edu.cn/simple"
+    .\Setup-AnsysAuto.ps1 -Versions 2027R1 -PipIndexUrl "https://pypi.tuna.tsinghua.edu.cn/simple"
 #>
 [CmdletBinding()]
 param(
@@ -61,8 +63,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$ScriptVersion = '1.0.0'
-$SupportedRange = 'ANSYS 2020 R1 - 2027 R1 (v201 - v271)'
+$ScriptVersion = '1.1.0'
+$SupportedRange = 'ANSYS 2027 R1 (v271)'
+$SupportedCode = '271'
 
 # ============================================================================
 # Logging helpers
@@ -399,7 +402,7 @@ function ConvertTo-AnsysVersionCode {
     if ($v -match '^(\d{3})$') { return $Matches[1] }
     if ($v -match '^20(\d{2})r?([12])$') { return ($Matches[1] + $Matches[2]) }
     if ($v -match '^(\d{2})[.\-_]?r?([12])$') { return ($Matches[1] + $Matches[2]) }
-    throw "Unrecognized ANSYS version '$Version'. Use forms like 271, v271, 27.1, 2027R1 or 2024 R2."
+    throw "Unrecognized ANSYS version '$Version'. Use forms like 271, v271, 27.1 or 2027R1."
 }
 
 function Resolve-AnsysVersion {
@@ -593,22 +596,22 @@ AnsysAuto 工作目录（由 Setup-AnsysAuto.ps1 生成）
 3. Fluent journal
    .\run_fluent.ps1 -Journal .\job.jou                         # 无头批处理 (默认)
    .\run_fluent.ps1 -Journal .\job.jou -Mode gui               # 交互 GUI
-   .\run_fluent.ps1 -Journal .\job.jou -Dimension 2ddp -Threads 2 -Version 2024R1
+   .\run_fluent.ps1 -Journal .\job.jou -Dimension 2ddp -Threads 2 -Version 2027R1
 
 4. Python API (PyFluent / PyMAPDL / PyWorkbench)
    .\venv\Scripts\python.exe .\python_api_check.py
    .\venv\Scripts\python.exe 你的脚本.py
 
 5. 查看配置
-   config.json    探测到的 ANSYS 版本、路径、许可证、默认版本
+   config.json    ANSYS 2027 R1 路径、许可证、默认版本
    logs\          安装报告与 pip 日志
 
 说明：
-- run_wb.ps1 / run_fluent.ps1 默认使用 config.json 中的 defaultVersion。
-- -Version 可写 271、v271、27.1、2027R1、2024R2 等。
-- 每个版本对应环境变量 AWP_ROOT<版本代码>，例如 2027 R1 = AWP_ROOT271。
-- PyFluent 官方支持较新的 Fluent 版本；很老的版本（2020-2021）可能无法通过 Python API 启动。
-- PyWorkbench 也需要较新的 Workbench 版本；PyMAPDL 只对已安装 MAPDL 的版本有效。
+- run_wb.ps1 / run_fluent.ps1 默认使用 config.json 中的 defaultVersion（当前为 271）。
+- -Version 可写 271、v271、27.1、2027R1、2027 R1 等；当前仅支持 ANSYS 2027 R1。
+- 当前仅支持 ANSYS 2027 R1 (v271)，对应环境变量 AWP_ROOT271；其它版本暂不支持。
+- Python API 仅在 ANSYS 2027 R1 上验证；包默认安装最新版本且只做 import 校验，实际连接能力取决于包版本与许可证。
+- PyMAPDL 只对已安装 Mechanical APDL 组件的环境有效。
 '@
 
 # ============================================================================
@@ -647,6 +650,17 @@ try {
         if (-not $v.runwb2) { Write-Log ("  {0}: 未找到 Workbench (RunWB2.exe)" -f $v.label) 'WARN' }
     }
 
+    # ---- Keep only the supported version (ANSYS 2027 R1 / v271) ----
+    $ignored = @($all | Where-Object { $_.code -ne $SupportedCode })
+    if ($ignored.Count -gt 0) {
+        $ignoredDesc = ($ignored | ForEach-Object { "{0} (v{1})" -f $_.label, $_.code }) -join ', '
+        Write-Log ("检测到其它 ANSYS 版本: {0}；当前仅支持 ANSYS 2027 R1 (v271)，已忽略（其它版本未验证、不保证兼容）。" -f $ignoredDesc) 'WARN'
+    }
+    $all = @($all | Where-Object { $_.code -eq $SupportedCode })
+    if ($all.Count -eq 0) {
+        throw "未找到受支持的 ANSYS 2027 R1 (v271)。当前版本仅支持 ANSYS 2027 R1 (v271)，其它版本暂不支持。"
+    }
+
     # ---- Optional version filter ----
     $selected = $all
     if ($Versions -and $Versions.Count -gt 0) {
@@ -656,7 +670,10 @@ try {
                 $p = $part.Trim()
                 if (-not $p) { continue }
                 $c = ConvertTo-VersionCode -Version $p
-                if (-not $c) { throw "无法识别的版本参数: '$p'（示例: 271, 2024R1, 2020 R2）" }
+                if (-not $c) { throw "无法识别的版本参数: '$p'（示例: 271 或 2027R1）" }
+                if ($c -ne $SupportedCode) {
+                    throw ("当前版本仅支持 ANSYS 2027 R1 (v271)，不支持指定的版本 '{0}' (v{1})。" -f $p, $c)
+                }
                 $wanted += $c
             }
         }
@@ -921,8 +938,9 @@ try {
             checkScript  = $checkPath
         }
         notes            = @(
-            'PyFluent 官方支持较新的 Fluent 版本；2020-2021 等较老版本可能无法使用 Python API。',
-            'PyWorkbench 需要较新的 Workbench 版本；PyMAPDL 只对已安装 MAPDL 的版本有效。',
+            '当前仅支持并验证 ANSYS 2027 R1 (v271)；其它 ANSYS 版本不保证兼容。',
+            'Python API 包由 pip 安装当前可用的最新版本，脚本只做 import 校验，不代表能与 Fluent/Workbench 建立连接。',
+            'PyMAPDL 只对已安装 Mechanical APDL 组件的环境有效。',
             '环境变量为当前用户级设置；新开的终端会自动生效，当前终端可 dot-source ansys-env.ps1。'
         )
     }

@@ -5,20 +5,22 @@
 [![License](https://img.shields.io/github/license/dududuriverfish-glitch/ansys-auto-setup-?style=flat&labelColor=444444&color=blue)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?style=flat&logo=windows&labelColor=444444)](#)
 [![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-5391FE?style=flat&logo=powershell&labelColor=444444)](#)
-[![ANSYS](https://img.shields.io/badge/ANSYS-2020%20R1%20%E2%80%93%202027%20R1-FFB71B?style=flat&labelColor=444444)](#)
+[![ANSYS](https://img.shields.io/badge/ANSYS-2027%20R1-FFB71B?style=flat&labelColor=444444)](#)
 
-把 ANSYS 的自动化环境做成“复制即用”的脚本包：在任意一台已安装 ANSYS 的 Windows 电脑上运行后，自动完成环境探测、环境变量配置、工作目录创建、Workbench / Fluent 便携包装脚本生成，以及 Python API（PyFluent / PyMAPDL / PyWorkbench）虚拟环境安装与校验。
+把 **ANSYS 2027 R1** 的自动化环境做成可复制使用的脚本包：在已安装 ANSYS 2027 R1 的 Windows 电脑上运行后，自动完成环境探测、环境变量配置、工作目录创建、Workbench / Fluent 便携包装脚本生成，以及 Python API（PyFluent / PyMAPDL / PyWorkbench）虚拟环境安装与 import 校验。
+
+当前仅支持并验证 **ANSYS 2027 R1（v271）**；2020–2026 等其它 ANSYS 版本暂不支持，也不承诺兼容。
 
 适用于 Windows 10/11，PowerShell 5.1 及以上（系统自带即可）。无需管理员权限（只写当前用户级环境变量）。
 
-**English:** A portable, one-click setup toolkit for ANSYS automation on Windows (ANSYS 2020 R1 – 2027 R1). It detects ANSYS installations, configures `AWP_ROOT###` and license environment variables, creates ASCII work directories and portable Workbench / Fluent wrappers, and prepares a Python virtual environment with PyFluent, PyMAPDL and PyWorkbench. An optional agent skill for ANSYS Fluent modeling is included under `skills/`.
+**English:** A portable setup toolkit for ANSYS 2027 R1 automation on Windows. It detects ANSYS 2027 R1 (v271), configures `AWP_ROOT271` and license environment variables, creates ASCII work directories and portable Workbench / Fluent wrappers, and prepares a Python virtual environment with PyFluent, PyMAPDL and PyWorkbench. Only ANSYS 2027 R1 (v271) is supported and verified; other ANSYS versions are not supported.
 
 ## 核心特性
 
-- **自动探测**：从 `AWP_ROOT###` 环境变量、注册表、卸载信息与常见磁盘路径定位 `v###` 安装目录，支持同机多版本并存。
-- **零手工环境配置**：自动写入用户级 `AWP_ROOT###`、`ANSYSLMD_LICENSE_FILE`，无需管理员权限。
+- **自动探测**：从 `AWP_ROOT271` 环境变量、注册表、卸载信息与常见磁盘路径定位 `v271` 安装目录；检测到其它 ANSYS 版本时会忽略并提示。
+- **零手工环境配置**：自动写入用户级 `AWP_ROOT271`、`ANSYSLMD_LICENSE_FILE`，无需管理员权限。
 - **三个自动化入口全覆盖**：Workbench 批处理（`run_wb.ps1`）、Fluent journal（`run_fluent.ps1`，支持批处理/GUI）与 Python API（PyFluent / PyMAPDL / PyWorkbench）。
-- **不写死路径**：生成的包装脚本从 `config.json` 读取版本与路径，用 `-Version 2024R1` 等参数切换版本。
+- **不写死路径**：生成的包装脚本从 `config.json` 读取安装路径与许可证；`-Version` 仅接受 2027 R1 的写法（`271`、`v271`、`27.1`、`2027R1`、`2027 R1` 等）。
 - **自检报告**：可选 Workbench 冒烟测试（`-SmokeTest`），输出日志与 `config.json`，失败可追溯。
 - **配套 Agent Skill**：`skills/ansys-fluent-modeling/` 提供 ANSYS Fluent 建模、求解、后处理、验收与避坑流程，方便 AI Coding Agent 快速接管（针对具体热工实验项目编写，可按需裁剪）。
 
@@ -48,12 +50,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Setup-AnsysAuto.ps1 -Licen
 
 | 页面 | 内容 |
 |---|---|
-| [快速开始](https://github.com/dududuriverfish-glitch/ansys-auto-setup-/wiki/快速开始) | 前置条件、常用参数、脚本自动完成项、部署后用法、版本代码对照 |
+| [快速开始](https://github.com/dududuriverfish-glitch/ansys-auto-setup-/wiki/快速开始) | 前置条件、常用参数、脚本自动完成项、部署后用法 |
 | [工作目录与生成文件](https://github.com/dududuriverfish-glitch/ansys-auto-setup-/wiki/工作目录与生成文件) | `%USERPROFILE%\ansys-auto\` 结构、`config.json`、包装脚本细节 |
-| [Python API](https://github.com/dududuriverfish-glitch/ansys-auto-setup-/wiki/Python-API) | PyFluent / PyMAPDL / PyWorkbench 安装、镜像、离线与版本兼容 |
+| [Python API](https://github.com/dududuriverfish-glitch/ansys-auto-setup-/wiki/Python-API) | PyFluent / PyMAPDL / PyWorkbench 安装、镜像、离线与版本兼容说明 |
 | [许可证与组件判定](https://github.com/dududuriverfish-glitch/ansys-auto-setup-/wiki/许可证与组件判定) | 找不到许可证？MAPDL 未安装？其他电脑常见反馈处理 |
 | [故障排查](https://github.com/dududuriverfish-glitch/ansys-auto-setup-/wiki/故障排查) | 探测失败、冒烟失败、pip 失败等常见问题 |
-| [已知限制与验证](https://github.com/dududuriverfish-glitch/ansys-auto-setup-/wiki/已知限制与验证) | 限制、已验证环境、2020–2026 版本说明 |
+| [已知限制与验证](https://github.com/dududuriverfish-glitch/ansys-auto-setup-/wiki/已知限制与验证) | 使用限制、已验证环境（仅 ANSYS 2027 R1） |
 | [配套 Agent Skill](https://github.com/dududuriverfish-glitch/ansys-auto-setup-/wiki/配套-Skill) | `skills/ansys-fluent-modeling/` 的内容与使用方法 |
 
 ## 仓库内容
@@ -71,8 +73,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Setup-AnsysAuto.ps1 -Licen
 
 本仓库的脚本、文档及配套 Skill（包括 `Setup-AnsysAuto.ps1`、`README.md`、`wiki/` 与 `skills/ansys-fluent-modeling/` 下的内容）是在人工提出需求、提供环境信息并参与测试反馈的过程中，由 **AI 编程助手辅助生成**的，可能同时包含人工修改。
 
-- 生成内容已尽力核对，并在 Windows + PowerShell 5.1 + ANSYS 2027 R1 环境中做过实际运行验证，但**不保证完全无误、完整或适用于所有环境**；使用前请自行审阅代码与文档，并在目标环境先做 `-DryRun` 或小范围测试。
-- 2020–2026 版本的探测与命令按通用规则编写，未逐一实机验证；不同 ANSYS 版本的命令细节可能有差异。
+- 生成内容已尽力核对，并在 Windows + PowerShell 5.1 + ANSYS 2027 R1（v271）环境中做过实际运行验证，但**不保证完全无误、完整或适用于所有环境**；使用前请自行审阅代码与文档，并在目标环境先做 `-DryRun` 或小范围测试。
+- 本项目当前**只面向 ANSYS 2027 R1（v271）**；2020–2026 等其它 ANSYS 版本未验证、不支持，也不承诺兼容。
+- Python API 环境仅做了包安装与 import 校验，未验证与 Fluent / Workbench 的连接；详见 Wiki 的 [Python API](https://github.com/dududuriverfish-glitch/ansys-auto-setup-/wiki/Python-API) 与 [已知限制与验证](https://github.com/dududuriverfish-glitch/ansys-auto-setup-/wiki/已知限制与验证)。
 - 脚本会修改当前用户级环境变量并调用 ANSYS / Python 等外部程序；请在了解其行为后使用，重要工作前备份现有配置。
 - 因使用本仓库内容造成的任何直接或间接损失，作者不承担责任；ANSYS 软件与许可证等第三方授权由使用者自行负责。
 - 发现错误或有改进建议，欢迎提交 Issue 或 Pull Request。

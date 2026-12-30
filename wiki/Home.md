@@ -1,6 +1,6 @@
 # ANSYS 自动化接口一键配置 Wiki
 
-欢迎使用 **ANSYS 自动化接口一键配置** Wiki。本 Wiki 是项目 [README](https://github.com/dududuriverfish-glitch/ansys-auto-setup-#readme) 的详细文档，介绍如何在 Windows 上快速部署 Workbench / Fluent / Python API 自动化环境。
+欢迎使用 **ANSYS 自动化接口一键配置** Wiki。本 Wiki 是项目 [README](https://github.com/dududuriverfish-glitch/ansys-auto-setup-#readme) 的详细文档，介绍如何在 Windows 上快速部署 **ANSYS 2027 R1** 的 Workbench / Fluent / Python API 自动化环境。
 
 - 仓库地址：<https://github.com/dududuriverfish-glitch/ansys-auto-setup->
 - 问题反馈：<https://github.com/dududuriverfish-glitch/ansys-auto-setup-/issues>
@@ -8,10 +8,10 @@
 
 ## 这是什么
 
-把 ANSYS 的自动化环境做成“复制即用”的脚本包：在任意一台已安装 ANSYS 的 Windows 电脑上运行后，自动完成：
+把 **ANSYS 2027 R1** 的自动化环境做成“复制即用”的脚本包：在任意一台已安装 ANSYS 2027 R1 的 Windows 电脑上运行后，自动完成：
 
-1. 探测本机安装的 ANSYS 版本与路径（支持 ANSYS 2020 R1 – 2027 R1，同机多版本可并存）；
-2. 写入用户级 `AWP_ROOT###` 与 `ANSYSLMD_LICENSE_FILE` 环境变量（无需管理员权限）；
+1. 探测本机 ANSYS 2027 R1（v271）的安装路径；**当前仅支持 2027 R1，2020–2026 等其它版本暂不支持**；
+2. 写入用户级 `AWP_ROOT271` 与 `ANSYSLMD_LICENSE_FILE` 环境变量（无需管理员权限）；
 3. 创建纯 ASCII 工作目录 `%USERPROFILE%\ansys-auto\` 与 `config.json`；
 4. 生成便携包装脚本 `run_wb.ps1`（Workbench 批处理）、`run_fluent.ps1`（Fluent journal，支持批处理/GUI）、`ansys-env.ps1`（当前会话加载环境）；
 5. 创建 Python 虚拟环境并安装/校验 `ansys-fluent-core`（PyFluent）、`ansys-mapdl-core`（PyMAPDL）、`ansys-workbench-core`（PyWorkbench）；
@@ -23,12 +23,12 @@
 
 | 页面 | 内容 |
 |---|---|
-| [快速开始](快速开始) | 前置条件、安装步骤、常用参数、脚本自动完成项、部署后用法、版本代码对照 |
+| [快速开始](快速开始) | 前置条件、安装步骤、常用参数、脚本自动完成项、部署后用法 |
 | [工作目录与生成文件](工作目录与生成文件) | `%USERPROFILE%\ansys-auto\` 结构、`config.json` 字段、各包装脚本细节 |
-| [Python API](Python-API) | PyFluent / PyMAPDL / PyWorkbench 的安装、镜像、离线与版本兼容 |
+| [Python API](Python-API) | PyFluent / PyMAPDL / PyWorkbench 的安装、镜像、离线与版本兼容说明 |
 | [许可证与组件判定](许可证与组件判定) | 报告提示“许可证未配置”或“MAPDL 未安装”时怎么处理 |
 | [故障排查](故障排查) | 探测失败、冒烟失败、pip 失败等常见问题 |
-| [已知限制与验证](已知限制与验证) | 使用限制、已验证环境、2020–2026 版本说明 |
+| [已知限制与验证](已知限制与验证) | 使用限制、已验证环境（仅 ANSYS 2027 R1） |
 | [配套 Agent Skill](配套-Skill) | `skills/ansys-fluent-modeling/` 的内容与使用方法 |
 
 ## 最短路径
@@ -62,6 +62,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Setup-AnsysAuto.ps1 -Licen
 
 ## AI 生成声明与免责声明
 
-本 Wiki 与仓库内容由 AI 编程助手在人工需求、环境信息和测试反馈下辅助生成，已尽力核对但不保证完全无误或适用于所有环境；使用前请自行审阅，并先在目标环境用 `-DryRun` 或小范围测试。脚本会修改用户级环境变量并调用 ANSYS / Python 等外部程序，重要工作前请备份现有配置。
+本 Wiki 与仓库内容由 AI 编程助手在人工需求、环境信息和测试反馈下辅助生成，已尽力核对但不保证完全无误或适用于所有环境；当前仅在 Windows + PowerShell 5.1 + **ANSYS 2027 R1（v271）** 上做过实际运行验证，其它 ANSYS 版本不支持。使用前请自行审阅，并先在目标环境用 `-DryRun` 或小范围测试。脚本会修改用户级环境变量并调用 ANSYS / Python 等外部程序，重要工作前请备份现有配置。
 
 本项目与 Ansys, Inc. 无关联；ANSYS、Fluent、Workbench 等名称是其各自所有者的商标。本仓库不包含、不分发 ANSYS 软件本体或任何许可证文件，使用者需自行拥有合法授权。

@@ -7,8 +7,8 @@ description: 在热工综合实验项目中用 ANSYS Fluent/Workbench 做建模�
 
 本 skill 是热工综合实验项目的操作入口。目标：让新的 Agent 在几分钟内判断当前环境、部署或复用自动化接口、找到正确的既有脚本/算例，并按已验证流程建模、求解、验收、后处理与交付。
 
-> 基准环境：ANSYS 2027 R1（默认安装形如 `C:\Program Files\ANSYS Inc\v271`，按实际安装路径调整），Windows + PowerShell 5.1。  
-> 已有成果覆盖 ANSYS 2020 R1–2027 R1（v201–v271）的通用部署脚本；实际手工验证主要在 2027 R1。  
+> 基准与支持环境：ANSYS 2027 R1（v271，默认安装形如 `C:\Program Files\ANSYS Inc\v271`，按实际安装路径调整），Windows + PowerShell 5.1。  
+> 当前仅支持并验证 ANSYS 2027 R1；2020–2026 等其它版本暂不支持。  
 > 路径占位符：`<project-root>` = 原热工实验项目资料根目录（手册、四个仿真目录等，本仓库不包含这些资料的副本）；`%USERPROFILE%` / `$HOME` = 当前用户目录；`C:\Program Files\ANSYS Inc\v271` = 默认安装路径示例。
 
 ## 0. 三条铁律（先记住）
@@ -47,7 +47,7 @@ description: 在热工综合实验项目中用 ANSYS Fluent/Workbench 做建模�
 | `Setup-AnsysAuto.bat` | 双击启动器（内部 `-ExecutionPolicy Bypass`，结束暂停） |
 | `README.md` | 详细参数、限制与排错 |
 
-适用范围：Windows 10/11、PowerShell 3.0+（5.1 即可）、ANSYS 2020 R1–2027 R1（v201–v271，同一台机器多版本可并存）；只写**用户级**环境变量，无需管理员权限。
+适用范围：Windows 10/11、PowerShell 3.0+（5.1 即可）、ANSYS 2027 R1（v271）；只写**用户级**环境变量，无需管理员权限。当前仅支持该版本，其它版本不支持也不承诺兼容。
 
 ### 2.1 部署命令
 
@@ -58,13 +58,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "<project-root>\ANSYS_AutoSe
 
 - 本机/实验室常用许可证：`1055@localhost`。**换电脑时**许可证地址可能不同：传该机器的 `-License`，或不传而沿用已有的 `ANSYSLMD_LICENSE_FILE`。
 - **本机已实际部署完成**（2026-12-29）：`%USERPROFILE%\ansys-auto\` 已存在，`AWP_ROOT271` 与 `ANSYSLMD_LICENSE_FILE=1055@localhost` 已写入用户级环境变量，`venv` 已安装并校验 `ansys-fluent-core 0.45.1 / ansys-mapdl-core 0.74.1 / ansys-workbench-core 0.15.0`，Workbench 冒烟测试通过。直接使用 §2.3 的命令即可；**其它电脑仍需重新运行部署脚本**。
-- 只配部分版本：`-Versions 241,271` 或 `-Versions "2024R1","2027R1"`。
+- 版本范围：脚本仅配置 ANSYS 2027 R1（v271）；一般无需传 `-Versions`，如需显式指定可写 `-Versions 271` 或 `-Versions 2027R1`，传入其它版本会报错。
 - 常用开关：`-DryRun`（只探测不改）、`-WorkRoot "<ASCII路径>"`（默认 `%USERPROFILE%\ansys-auto`）、`-SkipPython`、`-SkipPip`、`-SkipWrappers`、`-SmokeTest`（真正启动一次 Workbench 批处理，约 15–30 s，占一次许可证）、`-PipIndexUrl "<镜像>"`、`-BasePython "<python.exe>"`。
 
 ### 2.2 脚本自动完成什么
 
 1. **探测 ANSYS**：环境变量 `AWP_ROOT###` → 注册表 `HKLM/HKCU\SOFTWARE\ANSYS, Inc.` → 卸载注册表 → 固定磁盘常见位置（`X:\ANSYS Inc`、`Program Files\ANSYS Inc`、`X:\*ANSYS*\ANSYS Inc`）；校验目录名为 `v###` 且含 `fluent.exe` 或 `RunWB2.exe`。约 20 秒。
-2. **写用户级 + 当前进程环境变量**：每个版本一个 `AWP_ROOT<代码>`；传了 `-License` 时写 `ANSYSLMD_LICENSE_FILE`。
+2. **写用户级 + 当前进程环境变量**：写入 `AWP_ROOT271`；传了 `-License` 时写 `ANSYSLMD_LICENSE_FILE`。
 3. **创建工作目录**（默认 `%USERPROFILE%\ansys-auto\`）：
 
 ```text
@@ -89,7 +89,7 @@ ansys-auto/
 . "$HOME\ansys-auto\ansys-env.ps1"
 
 # Workbench / Mechanical 批处理（默认版本 = config.json 中 defaultVersion）
-& "$HOME\ansys-auto\run_wb.ps1" -Script "C:\path\job.py" [-Project "C:\path\model.wbpj"] [-Version 2024R1] [-LogFile "C:\path\job.log"]
+& "$HOME\ansys-auto\run_wb.ps1" -Script "C:\path\job.py" [-Project "C:\path\model.wbpj"] [-Version 2027R1] [-LogFile "C:\path\job.log"]
 
 # Fluent journal
 & "$HOME\ansys-auto\run_fluent.ps1" -Journal "C:\path\job.jou" [-Mode batch|gui] [-Dimension 3ddp|2ddp|3d|2d] [-Threads 4] [-Version 2027R1] [-LogFile "C:\path\job.log"]
@@ -98,22 +98,17 @@ ansys-auto/
 & "$HOME\ansys-auto\venv\Scripts\python.exe" "C:\path\script.py"
 ```
 
-- `-Version` 支持 `271`、`v271`、`27.1`、`2027R1`、`2027 R1`、`2024R2`、`20.1` 等写法；也可用 `$env:ANSYS_AUTO_VERSION='241'` 指定默认版本。
+- `-Version` 支持 `271`、`v271`、`27.1`、`2027R1`、`2027 R1`（当前仅支持 2027 R1）；也可用 `$env:ANSYS_AUTO_VERSION='271'` 指定默认版本。
 - `run_fluent.ps1` 的 `-Mode batch`（默认）实际调用 `fluent.exe <Dimension> -t<N> -gu -driver null -i <journal>` 并等待；`-Mode gui` 用 `Start-Process` 启动并立即返回 PID（GUI journal 末尾不要 `/exit`）。
-- `config.json` 里可查每个版本的 `root/fluent/runwb2/cpython/mapdlDir`、`defaultVersion`（默认=探测到的最高版本）、`license`、`venvPython`。
+- `config.json` 里可查 2027 R1 的 `root/fluent/runwb2/cpython/mapdlDir`、`defaultVersion`（固定 271）、`license`、`venvPython`。
 
-### 2.4 版本代码与边界
+### 2.4 版本范围与边界
 
-| 版本 | 代码 / `AWP_ROOT` | 版本 | 代码 / `AWP_ROOT` |
-|---|---|---|---|
-| 2020 R1 / R2 | 201 / 202 | 2024 R1 / R2 | 241 / 242 |
-| 2021 R1 / R2 | 211 / 212 | 2025 R1 / R2 | 251 / 252 |
-| 2022 R1 / R2 | 221 / 222 | 2026 R1 / R2 | 261 / 262 |
-| 2023 R1 / R2 | 231 / 232 | 2027 R1 | 271 |
+当前仅支持 **ANSYS 2027 R1**（代码 `271`，环境变量 `AWP_ROOT271`）；2020–2026 等其它版本暂不支持、未验证，脚本检测到其它版本会忽略，传入其它版本会报错。
 
 - 脚本**不会安装 ANSYS**，也**无法生成许可证**；`-License` 只是设置 `ANSYSLMD_LICENSE_FILE`。
-- 老版本 ANSYS（2020–2021）自带 CPython 可能是 3.7/3.8，最新 PyFluent/PyWorkbench 可能装不上或无法连接；此时用系统 Python 3.10+ 配合 `-BasePython`，并注意 PyFluent 主要支持较新的 Fluent、PyWorkbench 主要支持较新的 Workbench。PyMAPDL 仅对装了 MAPDL 的版本有效。
-- 探测不到时：先 `-DryRun`；确认安装目录形如 `...\ANSYS Inc\v241`；也可手动建 `AWP_ROOT241` 后重跑。
+- Python API 包由 pip 安装当前可用的最新版本，脚本只做 import 校验，不代表能与 Fluent/Workbench 建立连接；PyMAPDL 仅对装了 Mechanical APDL 组件的环境有效。详细兼容性说明见 `references/automation-deployment.md` §6。
+- 探测不到时：先 `-DryRun`；确认安装目录形如 `...\ANSYS Inc\v271`；也可手动设置 `AWP_ROOT271` 后重跑。
 - 本机旧包装 `%USERPROFILE%\ansys-wb-auto\run_wb.ps1` 仍写死 2027 路径；跨电脑优先用 `%USERPROFILE%\ansys-auto\` 下的新包装。
 - **手工兜底（本机 2027 R1 实测值）**：
 

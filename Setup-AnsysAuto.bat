@@ -3,7 +3,7 @@ setlocal
 chcp 65001 >nul
 cd /d "%~dp0"
 echo ============================================================================
-echo  ANSYS Automation Setup (portable, ANSYS 2020 R1 - 2027 R1)
+echo  ANSYS Automation Setup (portable, ANSYS 2027 R1 / v271)
 echo ============================================================================
 echo.
 echo Tip: you can pass options, for example:
