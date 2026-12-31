@@ -6,14 +6,17 @@
 [![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?style=flat&logo=windows&labelColor=444444)](#)
 [![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-5391FE?style=flat&logo=powershell&labelColor=444444)](#)
 [![ANSYS](https://img.shields.io/badge/ANSYS-2027%20R1-FFB71B?style=flat&labelColor=444444)](#)
+[![Status](https://img.shields.io/badge/Status-early%20stage%20%C2%B7%20reference%20only-orange?style=flat&labelColor=444444)](#)
 
 把 **ANSYS 2027 R1** 的自动化环境做成可复制使用的脚本包：在已安装 ANSYS 2027 R1 的 Windows 电脑上运行后，自动完成环境探测、环境变量配置、工作目录创建、Workbench / Fluent 便携包装脚本生成，以及 Python API（PyFluent / PyMAPDL / PyWorkbench）虚拟环境安装与 import 校验。
 
 当前仅支持并验证 **ANSYS 2027 R1（v271）**；2020–2026 等其它 ANSYS 版本暂不支持，也不承诺兼容。
 
+> **早期版本声明**：本项目仍处于早期开发与试用阶段，**目前仅供参考**，仅在少数样本组实验场景中做过试用，尚未经过广泛测试与社区验证。脚本、生成的包装脚本、配置格式与文档均可能继续调整或出现不兼容变更；使用前请自行审阅，先在备份/测试环境中用 `-DryRun` 或小范围测试验证，不建议直接用于生产或关键任务。
+
 适用于 Windows 10/11，PowerShell 5.1 及以上（系统自带即可）。无需管理员权限（只写当前用户级环境变量）。
 
-**English:** A portable setup toolkit for ANSYS 2027 R1 automation on Windows. It detects ANSYS 2027 R1 (v271), configures `AWP_ROOT271` and license environment variables, creates ASCII work directories and portable Workbench / Fluent wrappers, and prepares a Python virtual environment with PyFluent, PyMAPDL and PyWorkbench. Only ANSYS 2027 R1 (v271) is supported and verified; other ANSYS versions are not supported.
+**English:** A portable setup toolkit for ANSYS 2027 R1 automation on Windows. It detects ANSYS 2027 R1 (v271), configures `AWP_ROOT271` and license environment variables, creates ASCII work directories and portable Workbench / Fluent wrappers, and prepares a Python virtual environment with PyFluent, PyMAPDL and PyWorkbench. Only ANSYS 2027 R1 (v271) is supported and verified; other ANSYS versions are not supported. **Early-stage project: provided for reference only and tested only on a small number of sample-group experiments; use with caution, review the scripts, and validate in a test environment before relying on it.**
 
 ## 核心特性
 
@@ -74,6 +77,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Setup-AnsysAuto.ps1 -Licen
 本仓库的脚本、文档及配套 Skill（包括 `Setup-AnsysAuto.ps1`、`README.md`、`wiki/` 与 `skills/ansys-fluent-modeling/` 下的内容）是在人工提出需求、提供环境信息并参与测试反馈的过程中，由 **AI 编程助手辅助生成**的，可能同时包含人工修改。
 
 - 生成内容已尽力核对，并在 Windows + PowerShell 5.1 + ANSYS 2027 R1（v271）环境中做过实际运行验证，但**不保证完全无误、完整或适用于所有环境**；使用前请自行审阅代码与文档，并在目标环境先做 `-DryRun` 或小范围测试。
+- 本项目当前**处于早期阶段、仅供参考**，仅在少数样本组实验场景中做过试用，尚未经过大规模或多环境验证；脚本、文档与生成的包装脚本可能继续变更，不构成生产级工具或稳定性承诺。
 - 本项目当前**只面向 ANSYS 2027 R1（v271）**；2020–2026 等其它 ANSYS 版本未验证、不支持，也不承诺兼容。
 - Python API 环境仅做了包安装与 import 校验，未验证与 Fluent / Workbench 的连接；详见 Wiki 的 [Python API](https://github.com/dududuriverfish-glitch/ansys-auto-setup-/wiki/Python-API) 与 [已知限制与验证](https://github.com/dududuriverfish-glitch/ansys-auto-setup-/wiki/已知限制与验证)。
 - 脚本会修改当前用户级环境变量并调用 ANSYS / Python 等外部程序；请在了解其行为后使用，重要工作前备份现有配置。

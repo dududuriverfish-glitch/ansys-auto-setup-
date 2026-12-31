@@ -2,6 +2,8 @@
 
 欢迎使用 **ANSYS 自动化接口一键配置** Wiki。本 Wiki 是项目 [README](https://github.com/dududuriverfish-glitch/ansys-auto-setup-#readme) 的详细文档，介绍如何在 Windows 上快速部署 **ANSYS 2027 R1** 的 Workbench / Fluent / Python API 自动化环境。
 
+> **早期版本声明**：本项目仍处于早期开发与试用阶段，**目前仅供参考**，仅在少数样本组实验场景中做过试用，尚未经过广泛测试与社区验证。脚本、生成的包装脚本、配置格式与文档均可能继续调整；使用前请自行审阅，并在备份/测试环境中先做 `-DryRun` 或小范围验证，不建议直接用于生产或关键任务。
+
 - 仓库地址：<https://github.com/dududuriverfish-glitch/ansys-auto-setup->
 - 问题反馈：<https://github.com/dududuriverfish-glitch/ansys-auto-setup-/issues>
 - 许可证：[MIT License](https://github.com/dududuriverfish-glitch/ansys-auto-setup-/blob/main/LICENSE)
@@ -62,6 +64,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Setup-AnsysAuto.ps1 -Licen
 
 ## AI 生成声明与免责声明
 
-本 Wiki 与仓库内容由 AI 编程助手在人工需求、环境信息和测试反馈下辅助生成，已尽力核对但不保证完全无误或适用于所有环境；当前仅在 Windows + PowerShell 5.1 + **ANSYS 2027 R1（v271）** 上做过实际运行验证，其它 ANSYS 版本不支持。使用前请自行审阅，并先在目标环境用 `-DryRun` 或小范围测试。脚本会修改用户级环境变量并调用 ANSYS / Python 等外部程序，重要工作前请备份现有配置。
+本 Wiki 与仓库内容由 AI 编程助手在人工需求、环境信息和测试反馈下辅助生成，已尽力核对但不保证完全无误或适用于所有环境；本项目仍处于早期阶段，**仅供参考**，仅在少数样本组实验场景中做过试用，当前仅在 Windows + PowerShell 5.1 + **ANSYS 2027 R1（v271）** 上做过实际运行验证，其它 ANSYS 版本不支持。使用前请自行审阅，并先在目标环境用 `-DryRun` 或小范围测试。脚本会修改用户级环境变量并调用 ANSYS / Python 等外部程序，重要工作前请备份现有配置。
 
 本项目与 Ansys, Inc. 无关联；ANSYS、Fluent、Workbench 等名称是其各自所有者的商标。本仓库不包含、不分发 ANSYS 软件本体或任何许可证文件，使用者需自行拥有合法授权。
